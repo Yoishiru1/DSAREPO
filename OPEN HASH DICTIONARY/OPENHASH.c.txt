@@ -1,0 +1,104 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define TABLE_SIZE 10
+
+typedef struct Node {
+    char key[50];
+    int value;
+    struct Node *next;
+} Node;
+
+typedef struct {
+    Node *table[TABLE_SIZE];
+} Dictionary;
+
+int hash(char *key) {
+    int sum = 0;
+    while (*key) {
+        sum += *key++;
+    }
+    return sum % TABLE_SIZE;
+}
+
+void initialize(Dictionary *D) {
+    int i;
+    for (i = 0; i < TABLE_SIZE; i++) {
+        D->table[i] = NULL;
+    }
+}
+
+void insert(Dictionary *D, char *key, int value) {
+    int idx = hash(key);
+    Node *newNode = malloc(sizeof(Node));
+    strcpy(newNode->key, key);
+    newNode->value = value;
+    newNode->next = D->table[idx];
+    D->table[idx] = newNode;
+}
+
+int find(Dictionary *D, char *key) {
+    int idx = hash(key);
+    Node *trav = D->table[idx];
+    while (trav != NULL) {
+        if (strcmp(trav->key, key) == 0) {
+            return trav->value;
+        }
+        trav = trav->next;
+    }
+    return -1;
+}
+
+void delete(Dictionary *D, char *key) {
+    int idx = hash(key);
+    Node *trav = D->table[idx];
+    Node *prev = NULL;
+    while (trav != NULL && strcmp(trav->key, key) != 0) {
+        prev = trav;
+        trav = trav->next;
+    }
+    if (trav != NULL) {
+        if (prev == NULL) {
+            D->table[idx] = trav->next;
+        } else {
+            prev->next = trav->next;
+        }
+        free(trav);
+    }
+}
+
+void display(Dictionary D) {
+    int i;
+    for (i = 0; i < TABLE_SIZE; i++) {
+        Node *trav = D.table[i];
+        printf("[%d]", i);
+        while (trav != NULL) {
+            printf(" -> (%s,%d)", trav->key, trav->value);
+            trav = trav->next;
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    Dictionary D;
+
+    initialize(&D);
+
+    insert(&D, "apple", 10);
+    insert(&D, "banana", 20);
+    insert(&D, "grape", 30);
+    insert(&D, "orange", 40);
+
+    display(D);
+
+    printf("%d\n", find(&D, "banana"));
+    printf("%d\n", find(&D, "cherry"));
+
+    delete(&D, "banana");
+
+    display(D);
+
+    return 0;
+}

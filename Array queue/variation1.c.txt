@@ -1,0 +1,135 @@
+// array queue variation 1
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <stdbool.h>
+#define MAX 10
+typedef struct{
+    int items[MAX];
+    int count;
+}List;
+typedef struct {
+    List list;
+    int front;
+    int rear;
+}Queue;
+
+Queue Q;
+Queue* initialize(){
+    Queue *Q = malloc(sizeof(Queue));
+    Q->list.count = 0;
+    Q->front = -1;
+    Q->rear = -1;
+    return Q;
+}
+bool isFull(Queue* q){
+    if ( q->list.count == MAX){
+        return 1;
+    }else{
+        return 0;
+    }
+}
+bool isEmpty(Queue* q){
+     if ( q->list.count == 0){
+        return 1;
+    }else{
+        return 0;
+    }
+}
+void enqueue(Queue* q, int value){
+    if ( isFull(q)){
+        printf("Queue is Full");
+    }  else if (isEmpty(q)){
+        q->front = 0;
+        q->rear = 0;
+    }else{
+        q->rear =( (q->rear + 1) % MAX);
+       
+    }
+     q->list.items[q->rear] =  value;
+    q->list.count++;
+}
+int dequeue(Queue* q){
+    if ( isEmpty(q)){
+        printf("Queue is Empty");
+        return 0;
+    }
+    int value = q->list.items[q->front];
+    if ( q->front == q->rear){
+        q->front = -1;
+        q->rear= -1;
+    }else{
+        q->front = ((q->front + 1) % MAX );
+        
+    }
+    q->list.count--;
+    return value;
+    }
+
+int front(Queue* q){
+     if ( isEmpty(q)){
+        printf("Queue is Empty");
+        return 0;
+    }else{
+        return q->list.items[q->front];
+    }
+}
+void display(Queue* q){
+   if ( isEmpty(q)){
+        printf("Queue is Empty");
+        return ;
+    }else{
+        int i = q->front;
+        while ( 1){
+            printf("%d \n", q->list.items[i]);
+            if ( i == q->rear){
+                break;
+            }else{
+            i =((i + 1) % MAX) ;
+            }
+        }
+    }
+}
+int main() {
+    Queue* q = initialize();
+    int choice, value;
+
+    do {
+        printf("\n--- Queue Menu ---\n");
+        printf("1. Enqueue\n");
+        printf("2. Dequeue\n");
+        printf("3. Front\n");
+        printf("4. Display\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                printf("Enter value to enqueue: ");
+                scanf("%d", &value);
+                enqueue(q, value);
+                break;
+            case 2:
+                dequeue(q);
+                break;
+            case 3:
+                value = front(q);
+                if (value != -1) {
+                    printf("Front element: %d\n", value);
+                }
+                break;
+            case 4:
+                display(q);
+                break;
+            case 5:
+                printf("Exiting program.\n");
+                break;
+            default:
+                printf("Invalid choice! Please try again.\n");
+        }
+    } while(choice != 5);
+
+    free(q);
+    return 0;
+}

@@ -1,0 +1,209 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define LENGTH 10
+
+typedef struct{
+    int *elemPtr;
+    int count;
+    int max;
+} List;
+
+void initialize(List *L);
+void insertPos(List *L, int data, int position);
+void deletePos(List *L, int position);
+int locate(List *L, int data);
+int retrieve(List *L, int position);
+void insertSorted(List *L, int data);
+void display(List *L);
+void resize(List *L);
+void makeNULL(List *L);
+
+
+void initialize(List *L){
+    L->elemPtr = malloc(sizeof(int) * LENGTH);
+    L->max = LENGTH;
+    L->count = 0;
+}
+
+void resize(List *L){
+    L->elemPtr = realloc(L->elemPtr, sizeof(int) * (L->max * 2));
+    L->max *= 2;
+}
+
+void insertPos(List *L, int data, int position){
+    if (position < 0 || position > L->count){
+        return;
+    }
+
+    if (L->count == L->max){
+        resize(L);
+    }
+
+    for (int i = L->count - 1; i >= position; i--){
+        L->elemPtr[i + 1] = L->elemPtr[i];
+    }
+
+    L->elemPtr[position] = data;
+    L->count++;
+}
+
+void deletePos(List *L, int position){
+    if (position < 0 || position >= L->count){
+        return;
+    }
+
+    for (int i = position; i < L->count - 1; i++){
+        L->elemPtr[i] = L->elemPtr[i + 1];
+    }
+
+    L->count--;
+}
+
+int locate(List *L, int data){
+    for (int i = 0; i < L->count; i++){
+        if (L->elemPtr[i] == data){
+            return i;
+        }
+    }
+    return -1;
+}
+
+int retrieve(List *L, int position){
+    if (position >= 0 && position < L->count){
+        return L->elemPtr[position];
+    }
+    return -1;
+}
+
+void insertSorted(List *L, int data){
+    int i;
+
+    if (L->count == L->max){
+        resize(L);
+    }
+
+    for (i = L->count - 1; i >= 0 && L->elemPtr[i] > data; i--){
+        L->elemPtr[i + 1] = L->elemPtr[i];
+    }
+
+    L->elemPtr[i + 1] = data;
+    L->count++;
+}
+
+void display(List *L){
+    if (L->elemPtr == NULL || L->count == 0){
+        printf("Empty\n");
+        return;
+    }
+
+    for (int i = 0; i < L->count; i++){
+        printf("%d\n", L->elemPtr[i]);
+    }
+}
+
+void makeNULL(List *L){
+    free(L->elemPtr);
+    L->elemPtr = NULL;
+    L->count = 0;
+    L->max = 0;
+}
+
+
+int main(){
+    List myList;
+    initialize(&myList);
+
+    int choice, data, pos, n;
+
+    do{
+        printf("\nMenu:\n");
+        printf("1. Populate array\n");
+        printf("2. Insert at position\n");
+        printf("3. Delete at position\n");
+        printf("4. Insert sorted\n");
+        printf("5. Locate element\n");
+        printf("6. Retrieve element\n");
+        printf("7. Display list\n");
+        printf("8. Make NULL (clear)\n");
+        printf("0. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice){
+            case 1:
+                printf("How many elements? ");
+                scanf("%d", &n);
+
+                while (n > myList.max){
+                    resize(&myList);
+                }
+
+                printf("Enter %d elements:\n", n);
+                for (int i = 0; i < n; i++){
+                    scanf("%d", &myList.elemPtr[i]);
+                }
+
+                myList.count = n;
+                break;
+
+            case 2:
+                printf("Enter data and position: ");
+                scanf("%d %d", &data, &pos);
+                insertPos(&myList, data, pos);
+                break;
+
+            case 3:
+                printf("Enter position to delete: ");
+                scanf("%d", &pos);
+                deletePos(&myList, pos);
+                break;
+
+            case 4:
+                printf("Enter data to insert sorted: ");
+                scanf("%d", &data);
+                insertSorted(&myList, data);
+                break;
+
+            case 5:
+                printf("Enter element to locate: ");
+                scanf("%d", &data);
+                pos = locate(&myList, data);
+                if (pos != -1)
+                    printf("Element found at position %d\n", pos);
+                else
+                    printf("Element not found.\n");
+                break;
+
+            case 6:
+                printf("Enter position to retrieve: ");
+                scanf("%d", &pos);
+                data = retrieve(&myList, pos);
+                if (data != -1)
+                    printf("Element at position %d is %d\n", pos, data);
+                else
+                    printf("Invalid position.\n");
+                break;
+
+            case 7:
+                display(&myList);
+                break;
+
+            case 8:
+                makeNULL(&myList);
+                initialize(&myList);
+                printf("List cleared.\n");
+                break;
+
+            case 0:
+                printf("Exiting...\n");
+                break;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    } while (choice != 0);
+
+    makeNULL(&myList);
+    return 0;
+}

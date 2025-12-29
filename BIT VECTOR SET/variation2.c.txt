@@ -1,0 +1,86 @@
+//variation2
+#include <stdio.h>
+#include <stdbool.h>
+
+typedef struct {
+    unsigned int field : 8;
+} Set;
+
+void initialize(Set *set) {
+    set->field = 0;
+}
+
+void insert(Set *set, int element) {
+    if (element >= 0 && element < 8) {
+        set->field |= (1 << element);
+    }
+}
+
+void delete(Set *set, int element) {
+    if (element >= 0 && element < 8) {
+        set->field &= ~(1 << element);
+    }
+}
+
+bool find(Set set, int element) {
+    if (element >= 0 && element < 8) {
+        return set.field & (1 << element);
+    }
+    return false;
+}
+
+Set setUnion(Set A, Set B) {
+    Set C;
+    C.field = A.field | B.field;
+    return C;
+}
+
+Set intersection(Set A, Set B) {
+    Set C;
+    C.field = A.field & B.field;
+    return C;
+}
+
+Set difference(Set A, Set B) {
+    Set C;
+    C.field = A.field & ~B.field;
+    return C;
+}
+
+void display(Set set) {
+    int i, first = 1;
+    printf("{");
+    for (i = 0; i < 8; i++) {
+        if (set.field & (1 << i)) {
+            if (!first) printf(", ");
+            printf("%d", i);
+            first = 0;
+        }
+    }
+    printf("}\n");
+}
+
+int main() {
+    Set A, B, C;
+
+    initialize(&A);
+    initialize(&B);
+
+    insert(&A, 0);
+    insert(&A, 4);
+    insert(&A, 5);
+
+    insert(&B, 2);
+    insert(&B, 5);
+
+    C = setUnion(A, B);
+    display(C);
+
+    C = intersection(A, B);
+    display(C);
+
+    C = difference(A, B);
+    display(C);
+
+    return 0;
+}

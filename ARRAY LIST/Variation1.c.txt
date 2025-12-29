@@ -1,0 +1,98 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <stdbool.h>
+
+#define MAX 10
+typedef struct{
+    int elem[MAX];
+    int count;
+}List;
+
+
+
+List initialize( List L){
+    L.count = 0;
+    return L;
+}
+
+List insertPos(List L, int data, int position){
+  if (L.count != MAX) {
+    if (position <= L.count) {
+
+        for (int i = L.count; i > position; i--) { //   st be greater than position i-- is for traversing backward
+            L.elem[i] = L.elem[i - 1]; // this swap the value the 
+        }
+        L.elem[position] = data;  
+        L.count++;
+        }
+    
+    return L;
+  }   
+}
+
+List deletePos(List L, int position){
+    int count = L.count;
+    if ( position <= count){
+        for ( int i = position; i < count ; i++){
+            L.elem[i] = L.elem[i+1];
+        }
+        count--;
+    }
+    return L;
+}
+
+int locate(List L, int data){
+    int count = L.count;
+    
+    for ( int i = 0; i < count; i++){ // for (i = 0; i<count && data != L.elem[i]; i++ ){} must be true both so that every elem will be traversed
+        if ( L.elem[i] == data){
+            return i;
+        }else {
+            return -1;
+        }
+    }
+}
+void printList(List L) {
+    printf("List (count = %d): ", L.count);
+    for (int i = 0; i < L.count; i++) {
+        printf("%d ", L.elem[i]);
+    }
+    printf("\n");
+}
+
+int main(){
+    List L;
+  int position = 0, data = 0;
+
+    L = initialize(L);
+ 
+    // Insert test
+    printf("Enter position to insert (0 to 9): ");
+    scanf("%d", &position);
+    printf("Enter data to insert: ");
+    scanf("%d", &data);
+    
+    L = insertPos(L, data, position);
+    printList(L);
+
+    // Delete test
+    printf("Enter position to delete (0 to 9 ): ");
+    scanf("%d", &position);
+
+   L = deletePos(L, position);
+    printList(L);
+
+    // Locate test
+    printf("Enter data to locate: ");
+    scanf("%d", &data);
+
+    int loc = locate(L, data);
+    if (loc == -1) {
+        printf("Data %d not found in list.\n", data);
+    } else {
+        printf("Data %d found at position %d.\n", data, loc);
+    }
+
+    return 0;
+}

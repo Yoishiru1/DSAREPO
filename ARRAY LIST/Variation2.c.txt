@@ -1,0 +1,180 @@
+// VARIATION 2
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#define MAX 10
+
+typedef struct {
+    int elem[MAX];
+    int count;
+} Etype, *EPtr;
+
+EPtr L;
+void initialize(EPtr L){
+    L->count = 0;
+}
+void insertPos ( EPtr L, int data, int position){
+    if (L->count != MAX){
+        if ( position <= L->count){
+            for ( int i = L->count; i >= position ; i--){
+                L->elem[i+1] = L->elem[i];
+            }
+            L->elem[position] = data; 
+            L->count++;
+        }
+    }
+}
+void deletePos(EPtr L, int position){
+    if ( position <= L->count){
+        for ( int i = position; i <= L->count - 1; i++ ){
+            L->elem[i] = L->elem[i + 1];
+        }
+        L->count--;
+    }
+}
+int locate ( EPtr L, int data){
+    for ( int i = 0 ; i < L->count; i++){
+        if ( L->elem[i] == data){
+            return i;
+        }
+    }
+    return -1;
+}
+int retrieve ( EPtr L, int position){
+    if ( position <= L->count){
+           return L->elem[position];
+      }else{
+              return -1;
+      }
+}
+void insertSorted ( EPtr L, int data){
+    int i;
+    if ( L->count != MAX){
+        for ( i = L->count - 1; i >= 0; i--){
+            if ( L->elem[i] >= data){
+                 L->elem[i+1] = L->elem[i];
+            }
+        }
+        L->elem[i+1] = data;
+        L->count++;
+    }
+}
+
+void display ( EPtr L){
+    if ( L->count == 0){
+        printf(" List Empty");
+    }
+    for (int i = 0; i < L->count; i++){
+        printf("%d\n", L->elem[i]); 
+    }
+}
+void makeNULL ( EPtr L){
+    L->count=0;
+  
+}
+int main() {
+    int choice, data, position;
+    
+    // Allocate memory for the list
+    L = (EPtr)malloc(sizeof(Etype));
+    initialize(L);
+
+    do {
+        printf("\n--- MENU ---\n");
+        printf("1. Insert at Position\n");
+        printf("2. Delete at Position\n");
+        printf("3. Locate an Element\n");
+        printf("4. Retrieve Element at Position\n");
+        printf("5. Insert Sorted\n");
+        printf("6. Display List\n");
+        printf("7. Make NULL / Free List\n");
+        printf("8. Populate List\n");
+        printf("0. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                printf("Enter data to insert: ");
+                scanf("%d", &data);
+                printf("Enter position: ");
+                scanf("%d", &position);
+                insertPos(L, data, position);
+                break;
+
+            case 2:
+                printf("Enter position to delete: ");
+                scanf("%d", &position);
+                deletePos(L, position);
+                break;
+
+            case 3:
+                printf("Enter data to locate: ");
+                scanf("%d", &data);
+                position = locate(L, data);
+                if(position != -1)
+                    printf("Data found at index %d\n", position);
+                else
+                    printf("Data not found\n");
+                break;
+
+            case 4:
+                printf("Enter position to retrieve: ");
+                scanf("%d", &position);
+                data = retrieve(L, position);
+                if(data != -1)
+                    printf("Element at position %d is %d\n", position, data);
+                else
+                    printf("Invalid position\n");
+                break;
+
+            case 5:
+                printf("Enter data to insert sorted: ");
+                scanf("%d", &data);
+                insertSorted(L, data);
+                break;
+
+            case 6:
+                printf("List elements:\n");
+                display(L);
+                
+                break;
+
+            case 7:
+                makeNULL(L);
+                printf("List cleared\n");
+                break;
+            case 8:
+    {
+        int n;
+        printf("How many elements to add? ");
+        scanf("%d", &n);
+        if(n + L->count > MAX) {
+            printf("Cannot add %d elements. Max size is %d.\n", n, MAX);
+            break;
+        }
+        for(int j = 0; j < n; j++) {
+            printf("Enter element %d: ", j + 1);
+            scanf("%d", &data);
+            L->elem[L->count] = data; // insert at the end
+            L->count++;
+        }
+        printf("%d elements added successfully.\n", n);
+    }
+    break;
+
+            case 0:
+                printf("Exiting program\n");
+                break;
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    } while(choice != 0);
+
+    // Free memory if not already freed
+    if(L != NULL)
+        free(L);
+
+    return 0;
+}
